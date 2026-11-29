@@ -1,8 +1,10 @@
 import { and, eq, gt } from "drizzle-orm";
 import { env } from "cloudflare:workers";
 import { getDb } from "../../../db";
-import { cards, sessions, userCards, users } from "../../../db/schema";
+import { cards, sessions, userCards, userCollectionStates, users } from "../../../db/schema";
 import { systemBuyPrice, systemSellPrice } from "../../../lib/market";
+import { CARD_CATALOG } from "../../../lib/card-catalog";
+import { SHOWCASE_EXPANSION_PRICE } from "../../../lib/pack-opening";
 import { NORMAL_PACK_WEIGHTS } from "../../../lib/rarity";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,11 @@ async function ensureCollectionState(userId: string) {
   await env.DB.prepare("INSERT OR IGNORE INTO user_collection_states (user_id, coin, showcase_json, updated_at) VALUES (?, ?, ?, ?)")
     .bind(userId, 3000, "[]", new Date().toISOString())
     .run();
+}
+async function syncCardCatalog() {
+  await env.DB.batch(CARD_CATALOG.map((card) => env.DB.prepare(
+    "INSERT INTO cards (id, name, rarity, artwork_url) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, rarity = excluded.rarity, artwork_url = excluded.artwork_url"
+  ).bind(card.id, card.name, card.rarity, card.artworkUrl)));
 }
 function todayKst() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
 function hash(input: string) { let value = 2166136261; for (let index = 0; index < input.length; index += 1) value = Math.imul(value ^ input.charCodeAt(index), 16777619); return value >>> 0; }
@@ -44,6 +51,7 @@ async function notify(userId: string, type: string, title: string, body: string,
 
 export async function GET(request: Request) {
   const user = await currentUser(request); if (!user) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  await syncCardCatalog();
   const active = await env.DB.prepare(`SELECT ml.id, ml.seller_id AS sellerId, ml.card_id AS cardId, ml.created_at AS createdAt, c.name, c.rarity, c.artwork_url AS artworkUrl, u.name AS sellerName FROM marketplace_listings ml JOIN cards c ON c.id = ml.card_id JOIN users u ON u.id = ml.seller_id WHERE ml.status = 'LISTED' ORDER BY ml.created_at ASC`).all<ListingRow>();
   const selectTrades = `SELECT tr.id, tr.listing_id AS listingId, tr.created_at AS createdAt, u.name AS requesterName, offered.id AS offeredCardId, offered.name AS offeredName, offered.rarity AS offeredRarity, offered.artwork_url AS offeredArtworkUrl, requested.id AS requestedCardId, requested.name AS requestedName, requested.rarity AS requestedRarity, requested.artwork_url AS requestedArtworkUrl FROM trade_requests tr JOIN users u ON u.id = tr.requester_id JOIN cards offered ON offered.id = tr.offered_card_id JOIN cards requested ON requested.id = tr.requested_card_id`;
   const incoming = await env.DB.prepare(`${selectTrades} WHERE tr.recipient_id = ? AND tr.status = 'PENDING' ORDER BY tr.created_at ASC`).bind(user.id).all<TradeRow>();
@@ -54,9 +62,18 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const user = await currentUser(request); if (!user) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
-  const body = await request.json() as { action?: "list" | "cancel" | "request" | "accept" | "decline" | "cancel-request" | "system-buy" | "system-sell"; cardId?: string; listingId?: string; requestId?: string; offeredCardId?: string };
+  await syncCardCatalog();
+  const body = await request.json() as { action?: "list" | "cancel" | "request" | "accept" | "decline" | "cancel-request" | "system-buy" | "system-sell" | "showcase-expand"; cardId?: string; listingId?: string; requestId?: string; offeredCardId?: string };
   if (!body.action) return Response.json({ error: "요청을 확인할 수 없습니다." }, { status: 400 });
   const db = getDb();
+
+  if (body.action === "showcase-expand") {
+    await ensureCollectionState(user.id);
+    const paid = await env.DB.prepare("UPDATE user_collection_states SET coin = coin - ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND coin >= ?").bind(SHOWCASE_EXPANSION_PRICE, user.id, SHOWCASE_EXPANSION_PRICE).run();
+    if (paid.meta.changes !== 1) return Response.json({ error: "잔액이 부족합니다." }, { status: 409 });
+    const state = await db.select({ coin: userCollectionStates.coin }).from(userCollectionStates).where(eq(userCollectionStates.userId, user.id)).get();
+    return Response.json({ ok: true, coin: state?.coin ?? 0 });
+  }
 
   if (body.action === "system-buy") {
     if (!body.cardId || !/^\d{3}$/.test(body.cardId)) return Response.json({ error: "올바른 카드가 아닙니다." }, { status: 400 });
