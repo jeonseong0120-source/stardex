@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 import { getDb } from "../../../db";
 import { cards, sessions, userCards, userCollectionStates, users } from "../../../db/schema";
 import { systemBuyPrice, systemSellPrice } from "../../../lib/market";
-import { CARD_CATALOG } from "../../../lib/card-catalog";
 import { SHOWCASE_EXPANSION_PRICE } from "../../../lib/pack-opening";
+import { syncCardCatalog } from "../../../lib/server-card-catalog";
 import { NORMAL_PACK_WEIGHTS } from "../../../lib/rarity";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +21,6 @@ async function ensureCollectionState(userId: string) {
   await env.DB.prepare("INSERT OR IGNORE INTO user_collection_states (user_id, coin, showcase_json, updated_at) VALUES (?, ?, ?, ?)")
     .bind(userId, 3000, "[]", new Date().toISOString())
     .run();
-}
-async function syncCardCatalog() {
-  await env.DB.batch(CARD_CATALOG.map((card) => env.DB.prepare(
-    "INSERT INTO cards (id, name, rarity, artwork_url) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, rarity = excluded.rarity, artwork_url = excluded.artwork_url"
-  ).bind(card.id, card.name, card.rarity, card.artworkUrl)));
 }
 function todayKst() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
 function hash(input: string) { let value = 2166136261; for (let index = 0; index < input.length; index += 1) value = Math.imul(value ^ input.charCodeAt(index), 16777619); return value >>> 0; }

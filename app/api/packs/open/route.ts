@@ -2,8 +2,9 @@ import { and, eq, gt } from "drizzle-orm";
 import { env } from "cloudflare:workers";
 import { getDb } from "../../../../db";
 import { sessions, userCards, userCollectionStates, users } from "../../../../db/schema";
-import { CARD_CATALOG, cardsForPack } from "../../../../lib/card-catalog";
+import { cardsForPack } from "../../../../lib/card-catalog";
 import { drawPack, PACK_OPEN_PRICE } from "../../../../lib/pack-opening";
+import { syncCardCatalog } from "../../../../lib/server-card-catalog";
 import type { PackId } from "../../../../components/packs/pack-catalog";
 
 export const dynamic = "force-dynamic";
@@ -12,12 +13,6 @@ async function currentUser(request: Request) {
   const id = request.headers.get("Cookie")?.match(/(?:^|; )session=([^;]+)/)?.[1];
   if (!id) return null;
   return (await getDb().select({ user: users }).from(sessions).innerJoin(users, eq(sessions.userId, users.id)).where(and(eq(sessions.id, id), gt(sessions.expiresAt, Math.floor(Date.now() / 1000)))).get())?.user ?? null;
-}
-
-async function syncCardCatalog() {
-  await env.DB.batch(CARD_CATALOG.map((card) => env.DB.prepare(
-    "INSERT INTO cards (id, name, rarity, artwork_url) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, rarity = excluded.rarity, artwork_url = excluded.artwork_url"
-  ).bind(card.id, card.name, card.rarity, card.artworkUrl)));
 }
 
 export async function POST(request: Request) {

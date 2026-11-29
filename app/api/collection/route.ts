@@ -19,7 +19,8 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   const user = await currentUser(request); if (!user) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
-  const body = await request.json() as { showcase?: (string | null)[] };
+  const body = await request.json() as { showcase?: (string | null)[]; mode?: unknown; cards?: unknown; coin?: unknown; coinDelta?: unknown };
+  if (body.mode !== undefined || body.cards !== undefined || body.coin !== undefined || body.coinDelta !== undefined) return Response.json({ error: "카드와 원화는 서버 거래 API에서만 변경할 수 있습니다." }, { status: 400 });
   if (!Array.isArray(body.showcase) || !body.showcase.every((card) => card === null || typeof card === "string")) return Response.json({ error: "올바른 쇼케이스 데이터가 필요합니다." }, { status: 400 });
   const db = getDb();
   const requestedIds = [...new Set(body.showcase.filter((card): card is string => card !== null))];
