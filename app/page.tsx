@@ -204,7 +204,6 @@ function Shop({coin,buy,packType,onPackChange,packCards}:{coin:number;buy:()=>vo
     <div className="open-area">
       <div className="selected-pack-label"><b>{packType==="moe"?"모에몬 컬렉션":"크리에이터 팩"}</b><span>{packType==="moe"?"팬메이드 모에몬 테마":"STARDEX 기본 컬렉션"}</span></div>
       <button className="open-button" onClick={buy} disabled={coin<PACK_OPEN_PRICE||!packCards.length}>{packCards.length?"이 박스 열기":"카드 준비 중"} <span>{packCards.length?`${PACK_OPEN_PRICE.toLocaleString()}원`:""}</span></button>
-      <p>테스트 모드 · 모든 카드 동일 확률</p>
     </div>
   </section>
 }
