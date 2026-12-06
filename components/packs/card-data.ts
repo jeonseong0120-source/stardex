@@ -80,6 +80,7 @@ cards.push(
   {no:"079",name:"쿠빈",rarity:"SUPER RARE",flavor:"보랏빛 라이브",scene:"심야의 조명 아래 자신만의 리듬을 만든다",palette:"neon"}
 );
 cards.push({no:"080",name:"뜨뜨뜨뜨",rarity:"MR",flavor:"망령의 검",scene:"푸른 망령의 불꽃을 두른 채 어둠을 가른다",palette:"cosmos"});
+cards.push({no:"190",name:"의문의 롤 매드무비",rarity:"SUPER RARE",flavor:"월광의 하이라이트",scene:"달빛 아래, 한 장면의 역전이 전장을 뒤집는다",palette:"neon",packId:"youtube"});
 cards.push(...MOE_CARDS.map(({ artwork: _artwork, englishName: _englishName, description: _description, ...card }) => card));
 export const artwork:Record<string,string>={침착맨:"/cards/chimchakman-super-rare-art.png",랄로:"/cards/ralo-super-rare-art.png",곽튜브:"/cards/kwaktube-art-rare-art.png",빠더너스:"/cards/moonsanghoon-super-rare-art.png",감스트:"/cards/gamst-super-rare-art.png",피식대학:"/cards/psick-univ-rare-art.png",숏박스:"/cards/shortbox-art-rare-art.png",지무비:"/cards/gmovie-ultra-rare-art.png",말왕:"/cards/malwang-super-rare-art.png",보겸:"/cards/bokyem-super-rare-art.png",떵개떵:"/cards/tteong-art-rare-art.png",윤가놈:"/cards/yoonganom-super-rare-art.png"};
 export const completed:Record<string,string>={};
@@ -109,5 +110,8 @@ Object.assign(descriptions,{"077":"가득한 응원 속에서 화면 너머로 �
 Object.assign(artwork,{"080":"/cards/ttetteu-mythic-rare-art.png"});
 Object.assign(english,{"080":"TTEUTTEUTTEU"});
 Object.assign(descriptions,{"080":"푸른 망령의 불꽃을 두른 채 어둠을 가른다."});
+Object.assign(artwork,{"190":"/cards/mystery-lol-madmovie-super-rare-art.png"});
+Object.assign(english,{"190":"MYSTERY LOL MAD MOVIE"});
+Object.assign(descriptions,{"190":"예측할 수 없는 한 장면이 전장의 흐름을 뒤집는다."});
 MOE_CARDS.forEach((card) => { artwork[card.no] = card.artwork; english[card.no] = card.englishName; descriptions[card.no] = card.description; });
 

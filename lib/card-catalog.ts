@@ -14,7 +14,7 @@ export const CARD_CATALOG: CatalogCard[] = cards.map((card) => ({
   name: card.name,
   rarity: card.rarity,
   artworkUrl: artwork[card.no] ?? artwork[card.name] ?? "/card-placeholder.png",
-  packId: Number(card.no) <= 80 ? "youtube" : "moe",
+  packId: card.packId ?? (Number(card.no) <= 80 ? "youtube" : "moe"),
 }));
 
 export function cardsForPack(packId: PackId) {

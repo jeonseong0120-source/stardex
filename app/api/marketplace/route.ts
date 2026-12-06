@@ -6,11 +6,16 @@ import { systemBuyPrice, systemSellPrice } from "../../../lib/market";
 import { SHOWCASE_EXPANSION_PRICE } from "../../../lib/pack-opening";
 import { syncCardCatalog } from "../../../lib/server-card-catalog";
 import { NORMAL_PACK_WEIGHTS } from "../../../lib/rarity";
+import { cardsForPack } from "../../../lib/card-catalog";
 
 export const dynamic = "force-dynamic";
 type CardRow = { id: string; name: string; rarity: string; artworkUrl: string };
 type ListingRow = { id: string; sellerId: string; cardId: string; name: string; rarity: string; artworkUrl: string; sellerName: string; createdAt: string };
 type TradeRow = { id: string; listingId: string; createdAt: string; requesterName: string; offeredCardId: string; offeredName: string; offeredRarity: string; offeredArtworkUrl: string; requestedCardId: string; requestedName: string; requestedRarity: string; requestedArtworkUrl: string };
+const cardIdsByPack = {
+  youtube: new Set(cardsForPack("youtube").map((card) => card.id)),
+  moe: new Set(cardsForPack("moe").map((card) => card.id)),
+};
 
 async function currentUser(request: Request) {
   const id = request.headers.get("Cookie")?.match(/(?:^|; )session=([^;]+)/)?.[1];
@@ -27,7 +32,7 @@ function hash(input: string) { let value = 2166136261; for (let index = 0; index
 function dailyOffers(rows: CardRow[]) {
   const date = todayKst();
   const choose = (packId: "youtube" | "moe") => {
-    const available = rows.filter((card) => (packId === "youtube" ? Number(card.id) <= 80 : Number(card.id) >= 81) && (NORMAL_PACK_WEIGHTS[packId][card.rarity as keyof typeof NORMAL_PACK_WEIGHTS[typeof packId]] ?? 0) > 0);
+    const available = rows.filter((card) => cardIdsByPack[packId].has(card.id) && (NORMAL_PACK_WEIGHTS[packId][card.rarity as keyof typeof NORMAL_PACK_WEIGHTS[typeof packId]] ?? 0) > 0);
     const selected: CardRow[] = [];
     for (let slot = 0; slot < 3 && available.length; slot += 1) {
       const total = available.reduce((sum, card) => sum + (NORMAL_PACK_WEIGHTS[packId][card.rarity as keyof typeof NORMAL_PACK_WEIGHTS[typeof packId]] ?? 0), 0);
