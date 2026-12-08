@@ -9,7 +9,7 @@ type TradeRequest = { id: string; listingId: string; createdAt: string; requeste
 type SystemOffer = { id: string; name: string; rarity: string; artworkUrl: string; price: number; packId: "youtube" | "moe" };
 type Props = { cards: CollectionCard[]; quantities: Map<string, number>; coin: number; renderCard: (card: CollectionCard, serial: number, compact?: boolean) => ReactNode; onCollectionRefresh: () => Promise<void> };
 const labels: Record<string, string> = { COMMON: "C", RARE: "R", "SUPER RARE": "SR", MR: "MR", UR: "UR", BR: "BR" };
-const rarityOptions = ["ALL", "RARE", "SUPER RARE", "MR", "UR", "BR"];
+const rarityOptions = ["ALL", "COMMON", "RARE", "SUPER RARE", "MR", "UR", "BR"];
 const displayCardName = (name: string) => name.replace(/\s+C$/, "");
 
 export function MarketExperience({ cards, quantities, coin, renderCard, onCollectionRefresh }: Props) {
@@ -52,7 +52,7 @@ export function MarketExperience({ cards, quantities, coin, renderCard, onCollec
   const currentOffers = offers[series];
   const selectedTargetCard = selectedListing ? cardOf(selectedListing.cardId) : undefined;
   const selectedOfferCard = listable.find((card) => card.no === selectedOffer);
-  const renderFilters = () => <div className="market-toolbar"><div>{rarityOptions.map((item) => <button key={item} className={rarity === item ? "is-active" : ""} onClick={() => setRarity(item)}>{item === "ALL" ? "전체" : labels[item]}</button>)}</div><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="카드 이름 검색" aria-label="카드 이름 검색" /></div>;
+  const renderFilters = () => <div className="market-toolbar"><div>{rarityOptions.map((item) => <button key={item} aria-pressed={rarity === item} className={rarity === item ? "is-active" : ""} onClick={() => setRarity(item)}>{item === "ALL" ? "전체" : labels[item]}</button>)}</div><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="카드 이름 검색" aria-label="카드 이름 검색" /></div>;
 
   return <section className="market-experience">
     <header className="market-hero"><div><p className="market-hero__eyebrow">거래소</p><h1>EXCHANGE</h1><p>{section === "shop" ? "오늘의 시스템 카드로 컬렉션을 완성하세요." : section === "sell" ? "중복 카드를 시스템에 즉시 판매하고 원을 받으세요." : "코인 없이, 카드와 카드로 안전하게 교환하세요."}</p></div><aside><span>내 보유 잔액</span><strong>{coin.toLocaleString()}원</strong><small>유저 교환 수수료 0%</small></aside></header>

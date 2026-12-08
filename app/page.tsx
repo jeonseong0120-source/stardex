@@ -37,6 +37,7 @@ import "./notification-center.css";
 import "./trade-card-previews.css";
 import "./notification-card-previews.css";
 import "./notification-card-detail.css";
+import "./accessibility.css";
 import { getPack, type PackId } from "../components/packs/pack-catalog";
 import { artwork, cards, completed, descriptions, displayTitles, english, type Card, type Rarity } from "../components/packs/card-data";
 import { AuthWidget } from "../components/auth/auth-widget";

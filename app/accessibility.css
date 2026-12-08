@@ -1,0 +1,11 @@
+/* Navigation remains available during long archive and exchange pages. */
+.topbar { position: sticky; top: 0; z-index: 45; background: color-mix(in srgb, #fbfaf7 94%, transparent); backdrop-filter: blur(12px); }
+
+@media (max-width: 760px) {
+  .topbar { min-height: 4.75rem; }
+  .nav-links button { min-height: 2.75rem; font-size: .875rem !important; letter-spacing: .02em; }
+  .balance { color: #48423a; font-size: .75rem; font-weight: 700; letter-spacing: .02em; }
+  .topbar-actions .auth-widget-button { min-height: 2.75rem; font-size: .75rem !important; }
+  .archive-controls .rarity-tabs button, .archive-controls .status-tabs button, .collection-series-tabs button, .showcase-filter-tabs button, .market-toolbar button { min-height: 2.75rem; padding-inline: .75rem; font-size: .75rem; }
+  .market-mode-tabs small, .system-heading span, .system-buyback > div > span, .market-card__info > span, .market-card__info small { font-size: .625rem; }
+}
