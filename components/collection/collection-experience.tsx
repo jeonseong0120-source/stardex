@@ -43,6 +43,31 @@ export function CollectionExperience({ cards, owned, quantities, showcase, onSho
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  const openCard = (card: CollectionCard) => {
+    setSelected(card);
+    window.history.pushState(null, "", `#card/${card.no}`);
+  };
+  const closeCard = () => {
+    setSelected(null);
+    window.history.pushState(null, "", tab === "showcase" ? "#showcase" : "#collection");
+  };
+
+  useEffect(() => {
+    const syncRoute = () => {
+      const hash = window.location.hash;
+      if (hash === "#showcase") { setTab("showcase"); setSelected(null); return; }
+      const cardNo = hash.match(/^#card\/(.+)$/)?.[1];
+      if (cardNo) {
+        const card = cards.find((item) => item.no === cardNo);
+        if (card) { setTab("archive"); setSelected(card); }
+      }
+    };
+    syncRoute();
+    window.addEventListener("hashchange", syncRoute);
+    window.addEventListener("popstate", syncRoute);
+    return () => { window.removeEventListener("hashchange", syncRoute); window.removeEventListener("popstate", syncRoute); };
+  }, [cards]);
+
   useEffect(() => {
     const addFromGallery = (event: Event) => {
       const cardNo = (event as CustomEvent<string>).detail;
@@ -88,10 +113,10 @@ export function CollectionExperience({ cards, owned, quantities, showcase, onSho
   return <section className="collection-experience">
     <div className="collection-switcher" aria-label="컬렉션 보기 선택">
       <p>컬렉션</p>
-      <div><button className={tab === "archive" ? "is-active" : ""} onClick={() => setTab("archive")}>아카이브</button><button className={tab === "showcase" ? "is-active" : ""} onClick={() => setTab("showcase")}>쇼케이스</button></div>
+      <div><button className={tab === "archive" ? "is-active" : ""} onClick={() => { setTab("archive"); window.history.pushState(null, "", "#collection"); }}>아카이브</button><button className={tab === "showcase" ? "is-active" : ""} onClick={() => { setTab("showcase"); window.history.pushState(null, "", "#showcase"); }}>쇼케이스</button></div>
     </div>
-    {tab === "archive" ? <Archive cards={seriesCards} allCards={cards} series={series} onSeriesChange={setSeries} owned={owned} quantities={quantities} visibleCards={visibleCards} rarity={rarity} setRarity={setRarity} status={status} setStatus={setStatus} query={query} setQuery={setQuery} progressOpen={progressOpen} setProgressOpen={setProgressOpen} renderCard={renderCard} onSelect={setSelected} /> : <Showcase cards={cards} owned={owned} slots={showcase} coin={coin} expansionPrice={showcaseExpansionPrice} expansionSize={showcaseExpansionSize} onExpand={onExpandShowcase} onPickSlot={setPickerSlot} onRemove={(slot) => updateSlot(slot, null)} renderCard={renderCard} onSelect={setSelected} />}
-    {selected && <Detail card={selected} owned={owned.has(selected.no)} onClose={() => setSelected(null)} onAdd={addSelected} renderCard={renderCard} />}
+    {tab === "archive" ? <Archive cards={seriesCards} allCards={cards} series={series} onSeriesChange={setSeries} owned={owned} quantities={quantities} visibleCards={visibleCards} rarity={rarity} setRarity={setRarity} status={status} setStatus={setStatus} query={query} setQuery={setQuery} progressOpen={progressOpen} setProgressOpen={setProgressOpen} renderCard={renderCard} onSelect={openCard} /> : <Showcase cards={cards} owned={owned} slots={showcase} coin={coin} expansionPrice={showcaseExpansionPrice} expansionSize={showcaseExpansionSize} onExpand={onExpandShowcase} onPickSlot={setPickerSlot} onRemove={(slot) => updateSlot(slot, null)} renderCard={renderCard} onSelect={openCard} />}
+    {selected && <Detail card={selected} owned={owned.has(selected.no)} onClose={closeCard} onAdd={addSelected} renderCard={renderCard} />}
     {pickerSlot !== null && <Picker cards={cards} owned={owned} slot={pickerSlot} onChoose={(cardNo) => { const card = cards.find((item) => item.no === cardNo); if (showcase.includes(cardNo)) { setPickerSlot(null); setToast(`${card?.name ?? "카드"}는 이미 쇼케이스에 추가되어 있습니다.`); window.setTimeout(() => setToast(null), 2600); return; } updateSlot(pickerSlot, cardNo); setToast(`${card?.name ?? "카드"}가 쇼케이스에 추가되었습니다.`); window.setTimeout(() => setToast(null), 2600); }} onClose={() => setPickerSlot(null)} />}
     {toast && <div className="showcase-toast" role="status"><b>✦</b><span>{toast}</span></div>}
   </section>;
@@ -107,14 +132,14 @@ function Archive({ cards, allCards, series, onSeriesChange, owned, quantities, v
     <header className="archive-hero"><div className="archive-hero__intro"><p className="eyebrow">내 아카이브</p><h1>{series === "youtube" ? "YOUTUBE" : "MOE MON"}<br/><i>COLLECTION</i></h1><p className="archive-hero__copy">{series === "youtube" ? "Discover stories from a wide range of creators." : "Collect cards from a new world of adventure and characters."}</p><div className="collection-series-tabs collection-series-tabs--inline" role="tablist" aria-label="카드 팩 시리즈"><button className={series === "youtube" ? "is-active" : ""} onClick={() => onSeriesChange("youtube")}>YOUTUBE COLLECTION</button><button className={series === "moe" ? "is-active" : ""} onClick={() => onSeriesChange("moe")}>MOE MON COLLECTION</button></div></div><div className="archive-progress-summary"><div className="archive-progress-summary__series"><span>시리즈</span><strong>{seriesOwned} <i>/</i> {cards.length}</strong><small>획득 카드</small></div><div className="archive-progress-summary__total"><span>전체 아카이브</span><strong>{archiveOwned} <i>/</i> {allCards.length}</strong><small>2개 컬렉션 합계</small></div><button onClick={() => setProgressOpen(!progressOpen)}>등급별 진행 보기 <span>→</span></button></div></header>
     {progressOpen && <section className="progress-panel" aria-label="등급별 컬렉션 진행도"><p>컬렉션 진행도</p>{rarities.slice(1).map((item) => { const subset = cards.filter((card) => card.rarity === item); const count = subset.filter((card) => owned.has(card.no)).length; return <div key={item}><span>{rarityLabels[item]}</span><b>{count} / {subset.length}</b><em><i style={{ width: `${subset.length ? count / subset.length * 100 : 0}%` }}/></em></div>})}</section>}
     <div className="archive-controls"><div className="rarity-tabs">{rarities.map((item) => <button key={item} className={rarity === item ? "is-active" : ""} onClick={() => setRarity(item)}>{item === "ALL" ? "전체" : rarityLabels[item]}</button>)}</div><div className="archive-tools"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름으로 검색" aria-label="이름 검색"/><span>정렬 : 카드 번호</span></div><div className="status-tabs">{(["ALL", "OWNED", "UNDISCOVERED"] as const).map((item) => <button key={item} className={status === item ? "is-active" : ""} onClick={() => setStatus(item)}>{item === "ALL" ? "전체" : item === "OWNED" ? "보유" : "미보유"}</button>)}</div></div>
-    <div className="archive-grid">{visibleCards.map((card, index) => owned.has(card.no) ? <button className="archive-card collection-card" key={card.no}>{renderCard(card, index + 1, true)}<small>NO. {card.no}</small>{(quantities.get(card.no) ?? 1) > 1 && <b className="archive-card__quantity">×{quantities.get(card.no)}</b>}<strong className="archive-card__value"><span>예상 가치</span>{cardValue(card).toLocaleString("ko-KR")}원</strong></button> : <article className="archive-locked" key={card.no}><div className="archive-locked__silhouette"><span>?</span></div><small>NO. {card.no}</small></article>)}</div>
+    <div className="archive-grid">{visibleCards.map((card, index) => owned.has(card.no) ? <button className="archive-card collection-card" key={card.no} onClick={() => onSelect(card)}>{renderCard(card, index + 1, true)}<small>NO. {card.no}</small>{(quantities.get(card.no) ?? 1) > 1 && <b className="archive-card__quantity">×{quantities.get(card.no)}</b>}<strong className="archive-card__value"><span>예상 가치</span>{cardValue(card).toLocaleString("ko-KR")}원</strong></button> : <article className="archive-locked" key={card.no}><div className="archive-locked__silhouette"><span>?</span></div><small>NO. {card.no}</small></article>)}</div>
   </>;
 }
 
 function Showcase({ cards, owned, slots, coin, expansionPrice, expansionSize, onExpand, onPickSlot, onRemove, renderCard, onSelect }: { cards: CollectionCard[]; owned: Set<string>; slots: (string | null)[]; coin: number; expansionPrice: number; expansionSize: number; onExpand: () => void; onPickSlot: (slot: number) => void; onRemove: (slot: number) => void; renderCard: Props["renderCard"]; onSelect: (card: CollectionCard) => void }) {
   const displayed = slots.filter(Boolean).length;
   const [editing, setEditing] = useState(false);
-  return <section className="showcase-room"><header className="showcase-hero"><div><p className="eyebrow">내 쇼케이스</p><h1>FAVORITE<br/><i>CARDS.</i></h1><p>나만의 컬렉션을 전시해보세요.</p></div><div><strong>{String(displayed).padStart(2, "0")} <i>/</i> {String(slots.length).padStart(2, "0")}</strong><small>전시 중</small><button className={`showcase-edit ${editing ? "is-active" : ""}`} onClick={() => setEditing(!editing)}>{editing ? "완료" : "쇼케이스 편집"}</button></div></header><div className="showcase-nav"><button aria-label="이전 쇼케이스">‹</button><b>쇼케이스 01</b><button aria-label="다음 쇼케이스">›</button></div><p className="showcase-divider">나만의 전시</p><div className={`showcase-grid ${editing ? "is-editing" : ""}`}>{slots.map((cardNo, slot) => { const card = cards.find((item) => item.no === cardNo); return <article className={`toploader ${card ? "toploader--filled" : ""}`} key={slot}>{card ? <><button className="toploader__card collection-card">{renderCard(card, slot + 1, true)}<span className="toploader__view">카드 보기</span></button><button className="toploader__remove" onClick={() => onRemove(slot)} aria-label={`${card.name} 전시에서 제거`}>{editing ? "제거" : "카드 제거"}</button><footer><b>{String(slot + 1).padStart(2, "0")}</b>{card.name}<small>{rarityLabels[card.rarity]} · NO. {card.no}</small></footer></> : <button className="toploader__add" onClick={() => onPickSlot(slot)}><b>＋</b><span>카드 추가</span><small>{String(slot + 1).padStart(2, "0")}</small></button>}</article>})}<button className="showcase-expand" onClick={onExpand} disabled={coin < expansionPrice}><b>＋</b><span>전시 슬롯 {expansionSize}칸 추가</span><small>{expansionPrice.toLocaleString()}원</small>{coin < expansionPrice && <em>잔액이 부족합니다</em>}</button></div></section>;
+  return <section className="showcase-room"><header className="showcase-hero"><div><p className="eyebrow">내 쇼케이스</p><h1>FAVORITE<br/><i>CARDS.</i></h1><p>나만의 컬렉션을 전시해보세요.</p></div><div><strong>{String(displayed).padStart(2, "0")} <i>/</i> {String(slots.length).padStart(2, "0")}</strong><small>전시 중</small><button className={`showcase-edit ${editing ? "is-active" : ""}`} onClick={() => setEditing(!editing)}>{editing ? "완료" : "쇼케이스 편집"}</button></div></header><div className="showcase-nav"><button aria-label="이전 쇼케이스">‹</button><b>쇼케이스 01</b><button aria-label="다음 쇼케이스">›</button></div><p className="showcase-divider">나만의 전시</p><div className={`showcase-grid ${editing ? "is-editing" : ""}`}>{slots.map((cardNo, slot) => { const card = cards.find((item) => item.no === cardNo); return <article className={`toploader ${card ? "toploader--filled" : ""}`} key={slot}>{card ? <><button className="toploader__card collection-card" onClick={() => onSelect(card)}>{renderCard(card, slot + 1, true)}<span className="toploader__view">카드 보기</span></button><button className="toploader__remove" onClick={() => onRemove(slot)} aria-label={`${card.name} 전시에서 제거`}>{editing ? "제거" : "카드 제거"}</button><footer><b>{String(slot + 1).padStart(2, "0")}</b>{card.name}<small>{rarityLabels[card.rarity]} · NO. {card.no}</small></footer></> : <button className="toploader__add" onClick={() => onPickSlot(slot)}><b>＋</b><span>카드 추가</span><small>{String(slot + 1).padStart(2, "0")}</small></button>}</article>})}<button className="showcase-expand" onClick={onExpand} disabled={coin < expansionPrice}><b>＋</b><span>전시 슬롯 {expansionSize}칸 추가</span><small>{expansionPrice.toLocaleString()}원</small>{coin < expansionPrice && <em>잔액이 부족합니다</em>}</button></div></section>;
 }
 
 function Detail({ card, owned, onClose, onAdd, renderCard }: { card: CollectionCard; owned: boolean; onClose: () => void; onAdd: () => void; renderCard: Props["renderCard"] }) {
