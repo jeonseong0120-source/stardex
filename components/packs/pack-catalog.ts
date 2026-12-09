@@ -23,7 +23,7 @@ export const PACKS: Record<PackId, PackDefinition> = {
     collectionSubtitle: "다양한 크리에이터, 다양한 이야기를 수집해보세요.",
     openingEyebrow: "STARDEX · 크리에이터 카드 컬렉션",
     openingCopy: "좋아하는 크리에이터를 한 장의 카드로 만나보세요.",
-    boxArt: "/booster-box-archive-v1.png",
+    boxArt: "/booster-box-archive-v1.webp",
     packArt: "/booster-pack-archive-v1.webp",
     cardPrefix: "STX-YT01",
   },

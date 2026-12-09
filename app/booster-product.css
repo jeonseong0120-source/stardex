@@ -1,10 +1,10 @@
 /* One physical vertical box is used on the shelf and during opening. */
-.product-box{inset:0 15%!important;background:url("/booster-box-archive-v1.png") center/contain no-repeat!important;transform:none!important;filter:drop-shadow(0 18px 15px #0009)}
+.product-box{inset:0 15%!important;background:url("/booster-box-archive-v1.webp") center/contain no-repeat!important;transform:none!important;filter:drop-shadow(0 18px 15px #0009)}
 .product-box__front,.product-box__lid,.product-box__side{display:none!important}
 
 /* The opening stage deliberately contains no second, pre-rendered open-box image. */
 .opening-assembly{width:min(72vw,360px)!important;height:min(108vw,540px)!important;margin:clamp(1.5rem,4vw,3rem) auto 0!important}
-.opening-assembly:before{content:"";position:absolute;z-index:10;inset:0;background:url("/booster-box-archive-v1.png") center/contain no-repeat;filter:drop-shadow(0 22px 18px #000a)}
+.opening-assembly:before{content:"";position:absolute;z-index:10;inset:0;background:url("/booster-box-archive-v1.webp") center/contain no-repeat;filter:drop-shadow(0 22px 18px #000a)}
 .opening-assembly:after{display:none!important}
 .opening-assembly__shadow,.opening-assembly__rear,.opening-assembly__front,.opening-assembly__side,.opening-assembly__pack--two,.opening-assembly__pack--three,.box-opening-copy{display:none!important}
 .opening-assembly__box{z-index:20!important;opacity:1!important;visibility:visible!important;animation:none!important;transform:none!important}
