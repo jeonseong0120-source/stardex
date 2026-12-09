@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { CardBackFace } from "../../components/card-shell";
 import { marketPrice } from "../../lib/market";
 
@@ -50,7 +51,8 @@ export function CollectionExperience({ cards, owned, quantities, showcase, onSho
     window.history.pushState(null, "", `#card/${card.no}`);
   };
   const closeCard = () => {
-    setSelected(null);
+    // Close the dialog before replacing the hash. replaceState does not emit hashchange.
+    flushSync(() => setSelected(null));
     window.history.replaceState(null, "", tab === "showcase" ? "#showcase" : "#collection");
     window.requestAnimationFrame(() => detailTrigger.current?.focus());
   };
@@ -157,7 +159,7 @@ function Showcase({ cards, slots, coin, expansionPrice, expansionSize, onExpand,
 function Detail({ card, owned, onClose, onAdd, renderCard }: { card: CollectionCard; owned: boolean; onClose: () => void; onAdd: () => void; renderCard: Props["renderCard"] }) {
   const [flipped, setFlipped] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { closeRef.current?.focus(); const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); }; window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown); }, [onClose]);
+  useEffect(() => { closeRef.current?.focus(); const onKeyDown = (event: KeyboardEvent) => { if (event.key !== "Escape") return; event.preventDefault(); event.stopPropagation(); closeRef.current?.click(); }; window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown); }, [onClose]);
   return <div className="collection-modal collection-card-viewer" role="dialog" aria-modal="true" aria-label={`${card.name} 카드 상세`}><button className="collection-modal__backdrop" aria-label="닫기" onClick={onClose}/><section><button ref={closeRef} className="collection-modal__close" onClick={onClose} aria-label="카드 상세 닫기">×</button><button className={`collection-detail-flip ${flipped ? "is-flipped" : ""}`} onClick={() => setFlipped((value) => !value)} aria-label="카드 뒤집기"><span className="collection-detail-flip__inner"><span className="collection-detail-flip__face">{renderCard(card, Number(card.no))}</span><span className="collection-detail-flip__face collection-detail-flip__back"><CardBackFace /></span></span></button><p className="collection-detail-hint">카드를 눌러 뒤집기</p>{owned && <button className="collection-modal__add collection-viewer-add" onClick={onAdd}>쇼케이스에 추가 <span>→</span></button>}</section></div>;
 }
 function Picker({ cards, owned, slot, onChoose, onClose }: { cards: CollectionCard[]; owned: Set<string>; slot: number; onChoose: (cardNo: string) => void; onClose: () => void }) {
