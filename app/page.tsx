@@ -112,7 +112,7 @@ function ResultFlow({pack,packType,godPack,resultKinds,resultCounts,coin,buy,res
     })}</div>
     <p className="summary"><b>{fresh} NEW CARD{fresh===1?"":"S"}</b> · Duplicate cards are kept in your collection for future selling.</p>
     <div className="result-actions">
-      <button className="open-button" onClick={buy} disabled={coin < PACK_OPEN_PRICE}>OPEN ANOTHER PACK <span>{PACK_OPEN_PRICE.toLocaleString()}원</span></button>
+      <button className="open-button" onClick={buy} disabled={coin < PACK_OPEN_PRICE}>같은 팩 다시 열기 <span>{PACK_OPEN_PRICE.toLocaleString()}원</span></button>
       <button className="result-actions__back" onClick={reset}>BACK TO SHOP</button>
     </div>
   </section>
