@@ -74,7 +74,7 @@
   position: absolute;
   width: clamp(60px, 7vw, 116px);
   aspect-ratio: 2 / 3;
-  background: url("/booster-pack-archive-v1.png") center / contain no-repeat;
+  background: url("/booster-pack-archive-v1.webp") center / contain no-repeat;
   opacity: .38;
   filter: blur(3px) drop-shadow(0 16px 12px #19171342);
   animation: archive-drift 8s ease-in-out infinite alternate;

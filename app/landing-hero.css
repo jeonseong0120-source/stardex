@@ -10,7 +10,7 @@
 .box-carousel::after { left:50%!important; right:auto!important; bottom:5%!important; width:min(45vw,480px)!important; height:14%!important; transform:translateX(-50%)!important; background:#37322a2a!important; filter:blur(20px)!important; }
 .booster-box { width:clamp(250px,32vw,430px)!important; aspect-ratio:.78!important; }
 .booster-box--product { isolation:isolate; }
-.booster-box--product::before,.booster-box--product::after { content:""; position:absolute; z-index:-1; width:39%; aspect-ratio:2 / 3; background:url("/booster-pack-archive-v1.png") center / contain no-repeat; filter:drop-shadow(0 15px 10px #1f1c172d); opacity:.92; }
+.booster-box--product::before,.booster-box--product::after { content:""; position:absolute; z-index:-1; width:39%; aspect-ratio:2 / 3; background:url("/booster-pack-archive-v1.webp") center / contain no-repeat; filter:drop-shadow(0 15px 10px #1f1c172d); opacity:.92; }
 .booster-box--product::before { left:-13%; bottom:6%; transform:rotate(-13deg); }
 .booster-box--product::after { right:-13%; bottom:4%; transform:rotate(12deg); }
 .booster-box--product .product-box { inset:0 7%!important; z-index:1; filter:drop-shadow(0 28px 19px #201b1538)!important; }

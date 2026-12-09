@@ -1,6 +1,13 @@
 /* Navigation remains available during long archive and exchange pages. */
 .topbar { position: sticky; top: 0; z-index: 45; background: color-mix(in srgb, #fbfaf7 94%, transparent); backdrop-filter: blur(12px); }
 
+/* The desktop header and transactional labels must remain readable at their normal size. */
+.nav-links button { min-height: 2.75rem; color: #625c53; font-size: .875rem !important; font-weight: 650; letter-spacing: .02em; }
+.nav-links .active { color: #24211c; }
+.balance { color: #49433a; font-size: .8125rem; font-weight: 700; letter-spacing: .025em; }
+.market-mode-tabs small, .system-heading span, .system-buyback > div > span, .market-card__info > span, .market-card__info small { color: #625b50; font-size: .75rem; }
+.market-card__info button { min-height: 2.75rem; font-size: .75rem; }
+
 @media (max-width: 760px) {
   .topbar { min-height: 4.75rem; }
   .nav-links button { min-height: 2.75rem; font-size: .875rem !important; letter-spacing: .02em; }

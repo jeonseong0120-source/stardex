@@ -88,7 +88,7 @@ function Shop({coin,buy,packType,onPackChange,packCards}:{coin:number;buy:()=>vo
         <span className="product-box" aria-hidden="true"><span className="product-box__lid"/><span className="product-box__side"/><span className="product-box__front"/></span>
       </button>
       <button className={`booster-box booster-box--moe ${packType==="moe"?"is-selected":""}`} style={{"--side":packType==="moe"?0:1,"--order":packType==="moe"?2:1} as React.CSSProperties} onClick={()=>onPackChange("moe")} aria-label="모에몬 컬렉션 팩 선택">
-        <img className="moe-box-render" src="/moe-collection-product-v2.png" alt="STARDEX 모에몬 컬렉션 박스와 부스터 팩"/>
+        <img className="moe-box-render" src="/moe-collection-product-v2.webp" alt="STARDEX 모에몬 컬렉션 박스와 부스터 팩" loading="lazy" decoding="async"/>
       </button>
       <button className="pack-arrow pack-arrow--right" onClick={()=>onPackChange("moe")} aria-label="다음 팩">›</button>
     </div>

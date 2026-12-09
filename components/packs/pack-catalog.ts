@@ -24,7 +24,7 @@ export const PACKS: Record<PackId, PackDefinition> = {
     openingEyebrow: "STARDEX · 크리에이터 카드 컬렉션",
     openingCopy: "좋아하는 크리에이터를 한 장의 카드로 만나보세요.",
     boxArt: "/booster-box-archive-v1.png",
-    packArt: "/booster-pack-archive-v1.png",
+    packArt: "/booster-pack-archive-v1.webp",
     cardPrefix: "STX-YT01",
   },
   moe: {
@@ -35,8 +35,8 @@ export const PACKS: Record<PackId, PackDefinition> = {
     collectionSubtitle: "새로운 모험과 캐릭터를 카드로 수집해보세요.",
     openingEyebrow: "STARDEX · 모에몬 컬렉션",
     openingCopy: "새로운 모에몬 카드를 한 장씩 발견해보세요.",
-    boxArt: "/moe-collection-product-v2.png",
-    packArt: "/moe-booster-pack-v2.png",
+    boxArt: "/moe-collection-product-v2.webp",
+    packArt: "/moe-booster-pack-v2.webp",
     cardPrefix: "STX-MOE01",
   },
 };
