@@ -77,23 +77,32 @@ useEffect(()=>{if(opening!=="box")return;const timer=window.setTimeout(()=>setOp
 }
 function SiteNotice(){return <aside className="site-notice" aria-label="STARDEX 안내"><p className="eyebrow">안내</p><h2>STARDEX는 독립 팬 제작 사이트입니다.</h2><p>본 게임 및 사이트는 특정 유튜버·크리에이터와 공식적으로 관련이 없으며, 수익 목적 없이 운영됩니다.</p><div><b>카드 정보 제보</b><span>“XXX님도 추가해주세요.” · “XXX님 내려주세요.” · “XXX님 등급을 변경해주세요.” · “XXX님 카드 정보를 수정해주세요.”</span></div><p>문의 및 수정 제안은 <a href="mailto:jeonseong0120@gmail.com">jeonseong0120@gmail.com</a>으로 부탁드립니다.</p></aside>}
 function Shop({coin,buy,packType,onPackChange,packCards}:{coin:number;buy:()=>void;packType:PackId;onPackChange:(id:PackId)=>void;packCards:Card[]}){
+  const packOptions: PackId[] = ["youtube", "moe", "lol"];
+  const selectedPack = getPack(packType);
+  const movePack = (direction: -1 | 1) => {
+    const currentIndex = packOptions.indexOf(packType);
+    onPackChange(packOptions[(currentIndex + direction + packOptions.length) % packOptions.length]);
+  };
   return <section className="lobby-view">
     <div className="lobby-heading">
       <p className="eyebrow">STARDEX 카드 컬렉션</p>
       <h1>CHOOSE A PACK.</h1>
     </div>
     <div className="box-carousel box-carousel--packs" aria-label="STARDEX 팩 선택">
-      <button className="pack-arrow pack-arrow--left" onClick={()=>onPackChange("youtube")} aria-label="이전 팩">‹</button>
+      <button className="pack-arrow pack-arrow--left" onClick={()=>movePack(-1)} aria-label="이전 팩">‹</button>
       <button className={`booster-box booster-box--product ${packType==="youtube"?"is-selected":""}`} style={{"--side":packType==="youtube"?0:-1,"--order":packType==="youtube"?2:1} as React.CSSProperties} onClick={()=>onPackChange("youtube")} aria-label="크리에이터 팩 선택">
         <span className="product-box" aria-hidden="true"><span className="product-box__lid"/><span className="product-box__side"/><span className="product-box__front"/></span>
       </button>
       <button className={`booster-box booster-box--moe ${packType==="moe"?"is-selected":""}`} style={{"--side":packType==="moe"?0:1,"--order":packType==="moe"?2:1} as React.CSSProperties} onClick={()=>onPackChange("moe")} aria-label="모에몬 컬렉션 팩 선택">
         <img className="moe-box-render" src="/moe-collection-product-v2.webp" alt="STARDEX 모에몬 컬렉션 박스와 부스터 팩" loading="lazy" decoding="async"/>
       </button>
-      <button className="pack-arrow pack-arrow--right" onClick={()=>onPackChange("moe")} aria-label="다음 팩">›</button>
+      <button className={`booster-box booster-box--lol ${packType==="lol"?"is-selected":""}`} style={{"--side":packType==="lol"?0:1,"--order":packType==="lol"?2:1} as React.CSSProperties} onClick={()=>onPackChange("lol")} aria-label="롤 프로게이머 팩 선택">
+        <img className="lol-box-render" src="/lol-pro-player-pack-box.png" alt="STARDEX 롤 프로게이머 팩 박스와 부스터 팩" loading="lazy" decoding="async"/>
+      </button>
+      <button className="pack-arrow pack-arrow--right" onClick={()=>movePack(1)} aria-label="다음 팩">›</button>
     </div>
     <div className="open-area">
-      <div className="selected-pack-label"><b>{packType==="moe"?"모에몬 컬렉션":"크리에이터 팩"}</b><span>{packType==="moe"?"팬메이드 모에몬 테마":"STARDEX 기본 컬렉션"}</span></div>
+      <div className="selected-pack-label"><b>{selectedPack.label}</b><span>{selectedPack.subtitle}</span></div>
       <button className="open-button" onClick={buy} disabled={coin<PACK_OPEN_PRICE||!packCards.length}>{packCards.length?"이 박스 열기":"카드 준비 중"} <span>{packCards.length?`${PACK_OPEN_PRICE.toLocaleString()}원`:""}</span></button>
     </div>
   </section>

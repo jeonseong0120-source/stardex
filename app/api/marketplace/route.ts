@@ -15,6 +15,7 @@ type TradeRow = { id: string; listingId: string; createdAt: string; requesterNam
 const cardIdsByPack = {
   youtube: new Set(cardsForPack("youtube").map((card) => card.id)),
   moe: new Set(cardsForPack("moe").map((card) => card.id)),
+  lol: new Set(cardsForPack("lol").map((card) => card.id)),
 };
 
 async function currentUser(request: Request) {
@@ -31,7 +32,7 @@ function todayKst() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/
 function hash(input: string) { let value = 2166136261; for (let index = 0; index < input.length; index += 1) value = Math.imul(value ^ input.charCodeAt(index), 16777619); return value >>> 0; }
 function dailyOffers(rows: CardRow[]) {
   const date = todayKst();
-  const choose = (packId: "youtube" | "moe") => {
+  const choose = (packId: "youtube" | "moe" | "lol") => {
     const available = rows.filter((card) => cardIdsByPack[packId].has(card.id) && (NORMAL_PACK_WEIGHTS[packId][card.rarity as keyof typeof NORMAL_PACK_WEIGHTS[typeof packId]] ?? 0) > 0);
     const selected: CardRow[] = [];
     for (let slot = 0; slot < 3 && available.length; slot += 1) {
@@ -42,7 +43,7 @@ function dailyOffers(rows: CardRow[]) {
     }
     return selected.map((card) => ({ ...card, packId, price: systemBuyPrice(card.id, card.rarity) }));
   };
-  return { date, youtube: choose("youtube"), moe: choose("moe") };
+  return { date, youtube: choose("youtube"), moe: choose("moe"), lol: choose("lol") };
 }
 async function systemCatalog() { return dailyOffers(await getDb().select({ id: cards.id, name: cards.name, rarity: cards.rarity, artworkUrl: cards.artworkUrl }).from(cards).all()); }
 async function notify(userId: string, type: string, title: string, body: string, cardId?: string, relatedId?: string, data: Record<string, unknown> = {}) {

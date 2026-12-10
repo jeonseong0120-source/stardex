@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { marketPrice } from "../../lib/market";
+import { getPack, type PackId } from "../packs/pack-catalog";
 
 export type CollectionCard = {
   no: string;
@@ -10,7 +11,7 @@ export type CollectionCard = {
   flavor: string;
   scene: string;
   palette: string;
-  packId?: "youtube" | "moe";
+  packId?: PackId;
 };
 
 type Props = {
@@ -33,7 +34,7 @@ const cardValue = (card: CollectionCard) => marketPrice(card.no, card.rarity);
 
 export function CollectionExperience({ cards, owned, quantities, showcase, onShowcaseChange, coin, showcaseExpansionPrice, showcaseExpansionSize, onExpandShowcase, renderCard }: Props) {
   const [tab, setTab] = useState<"archive" | "showcase">("archive");
-  const [series, setSeries] = useState<"youtube" | "moe">("youtube");
+  const [series, setSeries] = useState<PackId>("youtube");
   const [rarity, setRarity] = useState("ALL");
   const [status, setStatus] = useState<"ALL" | "OWNED" | "UNDISCOVERED">("ALL");
   const [query, setQuery] = useState("");
@@ -137,13 +138,14 @@ export function CollectionExperience({ cards, owned, quantities, showcase, onSho
 }
 
 function Archive({ cards, allCards, series, onSeriesChange, owned, quantities, visibleCards, rarity, setRarity, status, setStatus, query, setQuery, progressOpen, setProgressOpen, renderCard, onSelect }: {
-  cards: CollectionCard[]; allCards: CollectionCard[]; series: "youtube" | "moe"; onSeriesChange: (value: "youtube" | "moe") => void; owned: Set<string>; quantities: Map<string, number>; visibleCards: CollectionCard[]; rarity: string; setRarity: (value: string) => void; status: "ALL" | "OWNED" | "UNDISCOVERED"; setStatus: (value: "ALL" | "OWNED" | "UNDISCOVERED") => void; query: string; setQuery: (value: string) => void; progressOpen: boolean; setProgressOpen: (value: boolean) => void; renderCard: Props["renderCard"]; onSelect: (card: CollectionCard, trigger?: HTMLButtonElement) => void;
+  cards: CollectionCard[]; allCards: CollectionCard[]; series: PackId; onSeriesChange: (value: PackId) => void; owned: Set<string>; quantities: Map<string, number>; visibleCards: CollectionCard[]; rarity: string; setRarity: (value: string) => void; status: "ALL" | "OWNED" | "UNDISCOVERED"; setStatus: (value: "ALL" | "OWNED" | "UNDISCOVERED") => void; query: string; setQuery: (value: string) => void; progressOpen: boolean; setProgressOpen: (value: boolean) => void; renderCard: Props["renderCard"]; onSelect: (card: CollectionCard, trigger?: HTMLButtonElement) => void;
 }) {
   const rarities = ["ALL", "COMMON", "RARE", "SUPER RARE", "MR", "UR", "BR"];
   const seriesOwned = cards.filter((card) => owned.has(card.no)).length;
   const archiveOwned = allCards.filter((card) => owned.has(card.no)).length;
+  const definition = getPack(series);
   return <>
-    <header className="archive-hero"><div className="archive-hero__intro"><p className="eyebrow">내 아카이브</p><h1>{series === "youtube" ? "YOUTUBE" : "MOE MON"}<br/><i>COLLECTION</i></h1><p className="archive-hero__copy">{series === "youtube" ? "Discover stories from a wide range of creators." : "Collect cards from a new world of adventure and characters."}</p><div className="collection-series-tabs collection-series-tabs--inline" role="tablist" aria-label="카드 팩 시리즈"><button aria-pressed={series === "youtube"} className={series === "youtube" ? "is-active" : ""} onClick={() => onSeriesChange("youtube")}>YOUTUBE COLLECTION</button><button aria-pressed={series === "moe"} className={series === "moe" ? "is-active" : ""} onClick={() => onSeriesChange("moe")}>MOE MON COLLECTION</button></div></div><div className="archive-progress-summary"><div className="archive-progress-summary__series"><span>시리즈</span><strong>{seriesOwned} <i>/</i> {cards.length}</strong><small>획득 카드</small></div><div className="archive-progress-summary__total"><span>전체 아카이브</span><strong>{archiveOwned} <i>/</i> {allCards.length}</strong><small>2개 컬렉션 합계</small></div><button aria-expanded={progressOpen} onClick={() => setProgressOpen(!progressOpen)}>등급별 진행 보기 <span>→</span></button></div></header>
+    <header className="archive-hero"><div className="archive-hero__intro"><p className="eyebrow">내 아카이브</p><h1>{definition.collectionTitle}<br/><i>COLLECTION</i></h1><p className="archive-hero__copy">{definition.collectionSubtitle}</p><div className="collection-series-tabs collection-series-tabs--inline" role="tablist" aria-label="카드 팩 시리즈">{(["youtube", "moe", "lol"] as PackId[]).map((packId) => <button key={packId} aria-pressed={series === packId} className={series === packId ? "is-active" : ""} onClick={() => onSeriesChange(packId)}>{getPack(packId).collectionTitle} COLLECTION</button>)}</div></div><div className="archive-progress-summary"><div className="archive-progress-summary__series"><span>시리즈</span><strong>{seriesOwned} <i>/</i> {cards.length}</strong><small>획득 카드</small></div><div className="archive-progress-summary__total"><span>전체 아카이브</span><strong>{archiveOwned} <i>/</i> {allCards.length}</strong><small>3개 컬렉션 합계</small></div><button aria-expanded={progressOpen} onClick={() => setProgressOpen(!progressOpen)}>등급별 진행 보기 <span>→</span></button></div></header>
     {progressOpen && <section className="progress-panel" aria-label="등급별 컬렉션 진행도"><p>컬렉션 진행도</p>{rarities.slice(1).map((item) => { const subset = cards.filter((card) => card.rarity === item); const count = subset.filter((card) => owned.has(card.no)).length; return <div key={item}><span>{rarityLabels[item]}</span><b>{count} / {subset.length}</b><em><i style={{ width: `${subset.length ? count / subset.length * 100 : 0}%` }}/></em></div>})}</section>}
     <div className="archive-controls"><div className="rarity-tabs">{rarities.map((item) => <button key={item} aria-pressed={rarity === item} className={rarity === item ? "is-active" : ""} onClick={() => setRarity(item)}>{item === "ALL" ? "전체" : rarityLabels[item]}</button>)}</div><div className="archive-tools"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름으로 검색" aria-label="이름 검색"/><span>정렬 : 카드 번호</span></div><div className="status-tabs">{(["ALL", "OWNED", "UNDISCOVERED"] as const).map((item) => <button key={item} aria-pressed={status === item} className={status === item ? "is-active" : ""} onClick={() => setStatus(item)}>{item === "ALL" ? "전체" : item === "OWNED" ? "보유" : "미보유"}</button>)}</div></div>
     <div className="archive-grid">{visibleCards.map((card, index) => owned.has(card.no) ? <button className="archive-card collection-card" key={card.no} onClick={(event) => { event.stopPropagation(); onSelect(card, event.currentTarget); }} aria-label={`${card.name}, ${rarityLabels[card.rarity]}, ${cardValue(card).toLocaleString("ko-KR")}원 상세 보기`}>{renderCard(card, index + 1, true)}<small>NO. {card.no}</small>{(quantities.get(card.no) ?? 1) > 1 && <b className="archive-card__quantity">×{quantities.get(card.no)}</b>}<strong className="archive-card__value"><span>예상 가치</span>{cardValue(card).toLocaleString("ko-KR")}원</strong></button> : <article className="archive-locked" key={card.no}><div className="archive-locked__silhouette"><span>?</span></div><small>NO. {card.no}</small></article>)}</div>

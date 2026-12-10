@@ -1,4 +1,4 @@
-export type PackId = "youtube" | "moe";
+export type PackId = "youtube" | "moe" | "lol";
 export type PackRarity = "COMMON" | "RARE" | "SUPER RARE" | "SECRET RARE" | "UR" | "BR" | "MR";
 
 export type PackDefinition = {
@@ -38,6 +38,18 @@ export const PACKS: Record<PackId, PackDefinition> = {
     boxArt: "/moe-collection-product-v2.webp",
     packArt: "/moe-booster-pack-v2.webp",
     cardPrefix: "STX-MOE01",
+  },
+  lol: {
+    id: "lol",
+    label: "롤 프로게이머 팩",
+    subtitle: "LEAGUE OF LEGENDS PLAYER SERIES",
+    collectionTitle: "LEAGUE",
+    collectionSubtitle: "프로 경기의 결정적인 순간을 카드로 수집해보세요.",
+    openingEyebrow: "STARDEX · 롤 프로게이머 카드 컬렉션",
+    openingCopy: "프로 무대의 한 장면을 카드로 만나보세요.",
+    boxArt: "/lol-pro-player-pack-box.png",
+    packArt: "/lol-pro-player-booster-pack.png",
+    cardPrefix: "STX-LOL01",
   },
 };
 

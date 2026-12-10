@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CollectionCard } from "../collection/collection-experience";
 import { systemSellPrice } from "../../lib/market";
+import type { PackId } from "../packs/pack-catalog";
 
 type Listing = { id: string; cardId: string; name: string; rarity: string; artworkUrl: string; sellerName: string; createdAt: string };
 type TradeRequest = { id: string; listingId: string; createdAt: string; requesterName: string; offeredCardId: string; offeredName: string; offeredRarity: string; offeredArtworkUrl: string; requestedCardId: string; requestedName: string; requestedRarity: string; requestedArtworkUrl: string };
-type SystemOffer = { id: string; name: string; rarity: string; artworkUrl: string; price: number; packId: "youtube" | "moe" };
+type SystemOffer = { id: string; name: string; rarity: string; artworkUrl: string; price: number; packId: PackId };
 type Props = { cards: CollectionCard[]; quantities: Map<string, number>; coin: number; renderCard: (card: CollectionCard, serial: number, compact?: boolean) => ReactNode; onCollectionRefresh: () => Promise<void> };
 const labels: Record<string, string> = { COMMON: "C", RARE: "R", "SUPER RARE": "SR", MR: "MR", UR: "UR", BR: "BR" };
 const rarityOptions = ["ALL", "COMMON", "RARE", "SUPER RARE", "MR", "UR", "BR"];
@@ -15,8 +16,8 @@ const displayCardName = (name: string) => name.replace(/\s+C$/, "");
 export function MarketExperience({ cards, quantities, coin, renderCard, onCollectionRefresh }: Props) {
   const [section, setSection] = useState<"shop" | "sell" | "exchange">("shop");
   const [exchangeTab, setExchangeTab] = useState<"browse" | "list" | "sent" | "incoming">("browse");
-  const [series, setSeries] = useState<"youtube" | "moe">("youtube");
-  const [listings, setListings] = useState<Listing[]>([]), [myListings, setMyListings] = useState<Listing[]>([]), [incomingRequests, setIncomingRequests] = useState<TradeRequest[]>([]), [sentRequests, setSentRequests] = useState<TradeRequest[]>([]), [offers, setOffers] = useState<{ date: string; youtube: SystemOffer[]; moe: SystemOffer[] }>({ date: "", youtube: [], moe: [] });
+  const [series, setSeries] = useState<PackId>("youtube");
+  const [listings, setListings] = useState<Listing[]>([]), [myListings, setMyListings] = useState<Listing[]>([]), [incomingRequests, setIncomingRequests] = useState<TradeRequest[]>([]), [sentRequests, setSentRequests] = useState<TradeRequest[]>([]), [offers, setOffers] = useState<{ date: string; youtube: SystemOffer[]; moe: SystemOffer[]; lol: SystemOffer[] }>({ date: "", youtube: [], moe: [], lol: [] });
   const [rarity, setRarity] = useState("ALL"), [query, setQuery] = useState(""), [pending, setPending] = useState<string | null>(null), [notice, setNotice] = useState<string | null>(null), [toast, setToast] = useState<string | null>(null), [loaded, setLoaded] = useState(false), [selectedListing, setSelectedListing] = useState<Listing | null>(null), [selectedOffer, setSelectedOffer] = useState<string | null>(null);
   const notifiedIncoming = useRef(0);
   const showToast = (message: string) => { setToast(message); window.setTimeout(() => setToast(null), 3000); };
@@ -58,7 +59,7 @@ export function MarketExperience({ cards, quantities, coin, renderCard, onCollec
     <header className="market-hero"><div><p className="market-hero__eyebrow">거래소</p><h1>EXCHANGE</h1><p>{section === "shop" ? "오늘의 시스템 카드로 컬렉션을 완성하세요." : section === "sell" ? "중복 카드를 시스템에 즉시 판매하고 원을 받으세요." : "코인 없이, 카드와 카드로 안전하게 교환하세요."}</p></div><aside><span>내 보유 잔액</span><strong>{coin.toLocaleString()}원</strong><small>유저 교환 수수료 0%</small></aside></header>
     <div className="market-mode-tabs" role="tablist" aria-label="거래소 구분"><button className={section === "shop" ? "is-active" : ""} onClick={() => setSection("shop")}>구매 <small>SYSTEM SHOP</small></button><button className={section === "sell" ? "is-active" : ""} onClick={() => setSection("sell")}>판매 <small>SYSTEM BUYBACK</small></button><button className={section === "exchange" ? "is-active" : ""} onClick={() => setSection("exchange")}>교환 <small>PLAYER EXCHANGE</small></button></div>
     {section === "shop" ? <>
-      <div className="system-heading"><div><span>DAILY SELECTION · {offers.date || "LOADING"}</span><h2>오늘의 구매 카드</h2><p>매일 자정(KST), 각 시리즈별 세 장이 새롭게 공개됩니다.</p></div><div className="system-series-tabs"><button className={series === "youtube" ? "is-active" : ""} onClick={() => setSeries("youtube")}>크리에이터 팩</button><button className={series === "moe" ? "is-active" : ""} onClick={() => setSeries("moe")}>모에몬 팩</button></div></div>
+      <div className="system-heading"><div><span>DAILY SELECTION · {offers.date || "LOADING"}</span><h2>오늘의 구매 카드</h2><p>매일 자정(KST), 각 시리즈별 세 장이 새롭게 공개됩니다.</p></div><div className="system-series-tabs"><button className={series === "youtube" ? "is-active" : ""} onClick={() => setSeries("youtube")}>크리에이터 팩</button><button className={series === "moe" ? "is-active" : ""} onClick={() => setSeries("moe")}>모에몬 팩</button><button className={series === "lol" ? "is-active" : ""} onClick={() => setSeries("lol")}>롤 프로게이머 팩</button></div></div>
       {renderFilters()}{notice && <p className="market-notice" role="status">{notice}</p>}
       {!loaded ? <p className="market-empty">오늘의 카드를 준비하고 있습니다.</p> : <MarketGrid>{matches(currentOffers).map((offer, index) => { const card = cardOf(offer.id); return card && <CardTile key={offer.id} card={card} serial={index + 1300} renderCard={renderCard}><strong>{displayCardName(offer.name)}</strong><b>{offer.price.toLocaleString()}원</b><span>시스템 판매</span><button disabled={coin < offer.price || pending === `system-buy:${offer.id}`} onClick={() => void perform("system-buy", offer.id)}>구매하기</button></CardTile>; })}</MarketGrid>}
     </> : section === "sell" ? <>

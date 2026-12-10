@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (!user) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
 
   const body = await request.json().catch(() => null) as { packId?: PackId } | null;
-  if (!body || (body.packId !== "youtube" && body.packId !== "moe")) return Response.json({ error: "올바른 팩을 선택해주세요." }, { status: 400 });
+  if (!body || (body.packId !== "youtube" && body.packId !== "moe" && body.packId !== "lol")) return Response.json({ error: "올바른 팩을 선택해주세요." }, { status: 400 });
 
   await syncCardCatalog();
   const candidates = cardsForPack(body.packId);
