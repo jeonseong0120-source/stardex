@@ -12,10 +12,20 @@ export async function GET(request: Request) {
   const user = await currentUser(request); if (!user) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
   const db = getDb();
   const rows = await db.select({ card: cards, quantity: userCards.quantity }).from(userCards).innerJoin(cards, eq(userCards.cardId, cards.id)).where(eq(userCards.userId, user.id)).all();
+  // SQLite accepts a text value in an INTEGER-affinity column. Do not silently
+  // turn a malformed value into an undiscovered card in the client.
+  const invalidQuantityCardIds: string[] = [];
+  const normalizedRows = rows.map((row) => {
+    const quantity = Number(row.quantity);
+    if (Number.isSafeInteger(quantity) && quantity >= 1) return { ...row, quantity };
+    invalidQuantityCardIds.push(row.card.id);
+    console.error("Invalid user_cards.quantity", { userId: user.id, cardId: row.card.id, quantity: row.quantity });
+    return { ...row, quantity: 1 };
+  });
   const state = await db.select().from(userCollectionStates).where(eq(userCollectionStates.userId, user.id)).get();
   let showcase: (string | null)[] = [];
   try { showcase = JSON.parse(state?.showcaseJson ?? "[]"); } catch { showcase = []; }
-  return Response.json({ cards: rows, state: { coin: state?.coin ?? 3000, showcase } });
+  return Response.json({ cards: normalizedRows, state: { coin: state?.coin ?? 3000, showcase }, dataIntegrityWarning: invalidQuantityCardIds.length ? { cardIds: invalidQuantityCardIds } : null });
 }
 export async function POST(request: Request) {
   const user = await currentUser(request); if (!user) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });

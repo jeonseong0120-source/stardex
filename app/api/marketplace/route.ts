@@ -1,7 +1,7 @@
 import { and, eq, gt } from "drizzle-orm";
 import { env } from "cloudflare:workers";
 import { getDb } from "../../../db";
-import { cards, sessions, userCards, userCollectionStates, users } from "../../../db/schema";
+import { cards, sessions, userCollectionStates, users } from "../../../db/schema";
 import { systemBuyPrice, systemSellPrice } from "../../../lib/market";
 import { SHOWCASE_EXPANSION_PRICE } from "../../../lib/pack-opening";
 import { syncCardCatalog } from "../../../lib/server-card-catalog";
@@ -80,9 +80,17 @@ export async function POST(request: Request) {
     const offers = await systemCatalog(); const offer = [...offers.youtube, ...offers.moe].find((item) => item.id === body.cardId);
     if (!offer) return Response.json({ error: "오늘의 판매 카드가 아닙니다." }, { status: 409 });
     await ensureCollectionState(user.id);
-    const paid = await env.DB.prepare("UPDATE user_collection_states SET coin = coin - ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND coin >= ?").bind(offer.price, user.id, offer.price).run();
+    // `userCards.quantity` is a Drizzle column descriptor, not a numeric value.
+    // Keep the arithmetic inside SQLite, and bind the card award to the same
+    // successful balance update so a failed payment can never add a card.
+    const marker = `system-buy:${crypto.randomUUID()}`;
+    const now = new Date().toISOString();
+    const [paid] = await env.DB.batch([
+      env.DB.prepare("UPDATE user_collection_states SET coin = coin - ?, updated_at = ? WHERE user_id = ? AND coin >= ?").bind(offer.price, marker, user.id, offer.price),
+      env.DB.prepare("INSERT INTO user_cards (user_id, card_id, quantity) SELECT ?, ?, 1 WHERE EXISTS (SELECT 1 FROM user_collection_states WHERE user_id = ? AND updated_at = ?) ON CONFLICT(user_id, card_id) DO UPDATE SET quantity = quantity + 1").bind(user.id, offer.id, user.id, marker),
+      env.DB.prepare("UPDATE user_collection_states SET updated_at = ? WHERE user_id = ? AND updated_at = ?").bind(now, user.id, marker),
+    ]);
     if (paid.meta.changes !== 1) return Response.json({ error: "잔액이 부족합니다." }, { status: 409 });
-    await db.insert(userCards).values({ userId: user.id, cardId: offer.id, quantity: 1 }).onConflictDoUpdate({ target: [userCards.userId, userCards.cardId], set: { quantity: userCards.quantity + 1 } }).run();
     await notify(user.id, "SYSTEM_PURCHASE", "구매 완료", `${offer.name} ${offer.rarity} 카드를 구매했습니다.`, offer.id, offer.id, { price: offer.price });
     return Response.json({ ok: true, cardId: offer.id, price: offer.price });
   }
